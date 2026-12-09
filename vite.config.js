@@ -47,4 +47,7 @@ export default defineConfig({
   // BASE_PATH accordingly. Local dev and root deployments use /.
   base: process.env.BASE_PATH ?? '/',
   ...viewerConfig,
+  // Vitest runs the unit tests only: the Playwright specs in e2e/ run with
+  // `npm run e2e` (e2e.yml), and Vitest cannot load them.
+  test: { ...viewerConfig.test, include: ['tests/**/*.test.js'] },
 })
