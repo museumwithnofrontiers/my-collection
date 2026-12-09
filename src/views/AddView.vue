@@ -4,7 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useI18n, useLocale } from '@museumwnf/viewer-core'
 import { cardOf, pageUrl } from '../lookup.js'
 import { LANGUAGE, SLUG, UUID, addItem, collectionsWith, createCollection } from '../store.js'
-import { fill, useLookup } from '../useCards.js'
+import { useLookup } from '../useCards.js'
 import { useStore } from '../useStore.js'
 
 // `#/add?site=<slug>&id=<inventory uuid>&lang=<code>`, the link a site's item
@@ -79,7 +79,7 @@ function save() {
     return addItem(s, id, { id: wanted.id, site: wanted.site, lang: wanted.lang, card: card.value })
   })
   if (result === 'added' || result === 'exists') {
-    saved.value = result === 'added' ? fill(t('mycollection.add.saved'), { name }) : fill(t('mycollection.add.already'), { names: name })
+    saved.value = `${t(result === 'added' ? 'mycollection.add.saved' : 'mycollection.add.already')} ${name}`
     newName.value = ''
     target.value = state.value.collections.find((c) => c.name === name)?.id ?? target.value
   }
@@ -104,12 +104,12 @@ const canSave = computed(() => storeStatus.value === 'ok' && (target.value !== N
           <p v-if="card.description" class="mc-card__description">{{ card.description }}</p>
           <p v-if="siteName" class="mc-card__site">{{ siteName }}</p>
           <p v-if="url" class="mc-card__open">
-            <a :href="url" target="_blank" rel="noopener noreferrer">{{ fill(t('mycollection.item.open'), { site: siteName }) }}</a>
+            <a :href="url" target="_blank" rel="noopener noreferrer">{{ t('mycollection.item.open') }} {{ siteName }}</a>
           </p>
         </div>
       </article>
 
-      <p v-if="already.length" class="mc-note mc-already">{{ fill(t('mycollection.add.already'), { names: already.map((c) => c.name).join(', ') }) }}</p>
+      <p v-if="already.length" class="mc-note mc-already">{{ t('mycollection.add.already') }} {{ already.map((c) => c.name).join(', ') }}</p>
       <p v-if="storeStatus === 'foreign'" class="mc-alert" role="alert">{{ t('mycollection.storage.foreign') }}</p>
       <p v-if="storeStatus === 'unavailable'" class="mc-alert" role="alert">{{ t('mycollection.storage.unavailable') }}</p>
 

@@ -18,8 +18,6 @@ export function useLookup() {
   return lookup
 }
 
-/** A text with `{name}` placeholders filled. */
-export const fill = (text, params = {}) => String(text).replace(/\{(\w+)\}/g, (all, key) => (key in params ? String(params[key]) : all))
 
 export function useCards() {
   const { state, change } = useStore()

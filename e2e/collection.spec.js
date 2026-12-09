@@ -20,10 +20,10 @@ test('add an item, see it in a collection, export it and import it back', async 
 
   await page.getByPlaceholder('Name of the collection').fill('Favourites')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.locator('.mc-saved')).toHaveText('Saved in Favourites.')
+  await expect(page.locator('.mc-saved')).toHaveText('Saved in: Favourites')
 
   await page.reload()
-  await expect(page.locator('.mc-already')).toHaveText('Already in Favourites.')
+  await expect(page.locator('.mc-already')).toHaveText('Already in: Favourites')
 
   await page.getByRole('link', { name: 'See my collections' }).click()
   const collection = page.locator('.mc-collection')
@@ -45,7 +45,7 @@ test('add an item, see it in a collection, export it and import it back', async 
   await expect(page.getByText('You have no collection yet.')).toBeVisible()
 
   await page.locator('input[type=file]').setInputFiles(await download.path())
-  await expect(page.locator('.mc-import')).toContainText('This file holds 1 collections with 1 items')
+  await expect(page.locator('.mc-import')).toContainText('This file holds: Collections: 1 · Items: 1')
   await page.getByRole('button', { name: 'Replace mine' }).click()
   await expect(collection.locator('.mc-card__title')).toHaveText(title)
 })

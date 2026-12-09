@@ -7,7 +7,7 @@ import { FILE_MAX_BYTES, readImport } from '../importFile.js'
 import {
   copyItem, createCollection, deleteCollection, exportFile, mergeCollections, removeItem, renameCollection,
 } from '../store.js'
-import { fill, useCards, useLookup } from '../useCards.js'
+import { useCards, useLookup } from '../useCards.js'
 import { useStore } from '../useStore.js'
 
 // The visitor's collections (inventory-app #2427): create, rename and delete
@@ -40,7 +40,7 @@ function saveRename() {
 }
 
 function remove(collection) {
-  if (collection.items.length > 0 && !window.confirm(fill(t('mycollection.collection.deleteConfirm'), { count: collection.items.length }))) return
+  if (collection.items.length > 0 && !window.confirm(t('mycollection.collection.deleteConfirm'))) return
   store.change((s) => deleteCollection(s, collection.id))
 }
 
@@ -50,7 +50,7 @@ const removeFrom = (collectionId, itemId) => store.change((s) => removeItem(s, c
 function copyTo(collectionId, itemId, targetId, move) {
   const result = store.change((s) => copyItem(s, collectionId, targetId, itemId, { move }))
   const name = collections.value.find((c) => c.id === targetId)?.name ?? ''
-  notice.value = result === 'exists' ? fill(t('mycollection.add.already'), { names: name }) : ''
+  notice.value = result === 'exists' ? `${t('mycollection.add.already')} ${name}` : ''
 }
 
 // ── Export, import, delete everything ─────────────────────────────────────
@@ -146,7 +146,7 @@ onMounted(async () => {
           <button type="button" class="mc-button mc-button--quiet" @click="renaming = null">{{ t('mycollection.collection.cancel') }}</button>
         </form>
         <h2 v-else class="mc-collection__name">{{ collection.name }}</h2>
-        <span class="mc-collection__count">{{ fill(t('mycollection.collection.count'), { count: collection.items.length }) }}</span>
+        <span class="mc-collection__count">{{ t('mycollection.collection.count') }} {{ collection.items.length }}</span>
         <span class="mc-collection__tools">
           <button type="button" class="mc-button mc-button--quiet" @click="startRename(collection)">{{ t('mycollection.collection.rename') }}</button>
           <button type="button" class="mc-button mc-button--quiet" @click="remove(collection)">{{ t('mycollection.collection.delete') }}</button>
@@ -179,11 +179,11 @@ onMounted(async () => {
       </p>
       <p v-if="importError" class="mc-alert" role="alert">{{ importError }}</p>
       <div v-if="pending" class="mc-import" role="dialog" aria-modal="false" :aria-label="t('mycollection.data.import')">
-        <p>{{ fill(t('mycollection.import.summary'), { collections: pending.collections.length, items: pending.items }) }}</p>
+        <p>{{ t('mycollection.import.summary') }} {{ t('mycollection.import.collections') }} {{ pending.collections.length }} · {{ t('mycollection.collection.count') }} {{ pending.items }}</p>
         <ul class="mc-import__list">
           <li v-for="c in pending.collections" :key="c.id">{{ c.name }} ({{ c.items.length }})</li>
         </ul>
-        <p v-if="pending.dropped.items || pending.dropped.collections">{{ fill(t('mycollection.import.dropped'), { count: pending.dropped.items + pending.dropped.collections }) }}</p>
+        <p v-if="pending.dropped.items || pending.dropped.collections">{{ t('mycollection.import.dropped') }} {{ pending.dropped.items + pending.dropped.collections }}</p>
         <p v-if="collections.length">
           {{ t('mycollection.import.exportFirstHint') }}
           <button type="button" class="mc-button mc-button--quiet" @click="download">{{ t('mycollection.import.exportFirst') }}</button>
