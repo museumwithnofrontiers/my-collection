@@ -79,7 +79,7 @@ function save() {
     return addItem(s, id, { id: wanted.id, site: wanted.site, lang: wanted.lang, card: card.value })
   })
   if (result === 'added' || result === 'exists') {
-    saved.value = `${t(result === 'added' ? 'mycollection.add.saved' : 'mycollection.add.already')} ${name}`
+    saved.value = `${result === 'added' ? t('mycollection.add.saved') : t('mycollection.add.already')} ${name}`
     newName.value = ''
     target.value = state.value.collections.find((c) => c.name === name)?.id ?? target.value
   }
