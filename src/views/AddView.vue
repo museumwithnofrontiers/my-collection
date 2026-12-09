@@ -1,20 +1,24 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { useI18n, useLocale } from '@museumwnf/viewer-core'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { requestedLanguage, useI18n, useLocale } from '@museumwnf/viewer-core'
 import { cardOf, pageUrl } from '../lookup.js'
 import { LANGUAGE, SLUG, UUID, addItem, collectionsWith, createCollection } from '../store.js'
 import { useLookup } from '../useCards.js'
 import { useStore } from '../useStore.js'
 
-// `#/add?site=<slug>&id=<inventory uuid>&lang=<code>`, the link a site's item
+// `#/<code>/add?site=<slug>&id=<inventory uuid>`, the link a site's item
 // sheet opens in a new tab (viewer-core's myCollectionAddUrl). It carries the
-// reference only. The item is looked up before anything is shown; an
+// reference only: the full UUID, a command and not a record's address
+// (ADR 009), and the item's language as the address's prefix, which this
+// site's interface may not offer (`requestedLanguage`). A 3.x link's `?lang=`
+// is read the same way. The item is looked up before anything is shown; an
 // unknown id or site is refused. Nothing is saved until the visitor picks or
 // creates a collection and clicks Save (inventory-app #2427).
 const { t } = useI18n()
 const locale = useLocale()
 const route = useRoute()
+const router = useRouter()
 const store = useStore()
 const { state, status: storeStatus } = store
 const lookup = useLookup()
@@ -22,7 +26,7 @@ const lookup = useLookup()
 const reference = computed(() => {
   const id = String(route.query.id ?? '').toLowerCase()
   const site = String(route.query.site ?? '')
-  const lang = String(route.query.lang ?? '')
+  const lang = String(route.query.lang ?? requestedLanguage(router) ?? '')
   return UUID.test(id) && SLUG.test(site) ? { id, site, lang: LANGUAGE.test(lang) ? lang : locale.value } : null
 })
 
