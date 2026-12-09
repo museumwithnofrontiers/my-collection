@@ -7,10 +7,19 @@ const globals = {
   console: 'readonly',
   process: 'readonly',
   URL: 'readonly',
+  // My Collection reads its own data files, keeps the collections in the
+  // browser's storage and writes the export file.
+  fetch: 'readonly',
+  setTimeout: 'readonly',
+  Intl: 'readonly',
+  navigator: 'readonly',
+  crypto: 'readonly',
+  structuredClone: 'readonly',
+  Blob: 'readonly',
 }
 
 export default [
-  { ignores: ['dist/**'] },
+  { ignores: ['dist/**', 'playwright-report/**', 'test-results/**'] },
   {
     ...js.configs.recommended,
     files: ['**/*.js'],

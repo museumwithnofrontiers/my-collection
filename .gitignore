@@ -5,3 +5,7 @@ dist/
 # Written by `npx viewer-i18n-check` when it has something to report; the
 # workflow posts it as a pull-request comment and it is never committed.
 locale-problems.md
+
+# Playwright (npm run e2e)
+playwright-report/
+test-results/
