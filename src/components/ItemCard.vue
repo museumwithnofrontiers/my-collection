@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 
 // One saved item: its picture, title, description, site and the way to open
 // it, from the card (lookup, else the saved copy). Every text is shown as
@@ -30,7 +30,7 @@ const title = computed(() => card.value?.title || t('mycollection.item.untitled'
       <p v-if="card?.description" class="mc-card__description">{{ card.description }}</p>
       <p v-if="view.siteName" class="mc-card__site">{{ view.siteName }}</p>
       <p v-if="view.url" class="mc-card__open">
-        <a :href="view.url" target="_blank" rel="noopener noreferrer">{{ t('mycollection.item.open') }} {{ view.siteName ?? '' }}</a>
+        <a :href="siteLink(view.url)" target="_blank" rel="noopener noreferrer">{{ t('mycollection.item.open') }} {{ view.siteName ?? '' }}</a>
       </p>
     </div>
     <div class="mc-card__actions">

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { requestedLanguage, useI18n, useLocale } from '@museumwnf/viewer-core'
+import { requestedLanguage, siteLink, useI18n, useLocale } from '@museumwnf/viewer-core'
 import { cardOf, pageUrl } from '../lookup.js'
 import { LANGUAGE, SLUG, UUID, addItem, collectionsWith, createCollection } from '../store.js'
 import { useLookup } from '../useCards.js'
@@ -108,7 +108,7 @@ const canSave = computed(() => storeStatus.value === 'ok' && (target.value !== N
           <p v-if="card.description" class="mc-card__description">{{ card.description }}</p>
           <p v-if="siteName" class="mc-card__site">{{ siteName }}</p>
           <p v-if="url" class="mc-card__open">
-            <a :href="url" target="_blank" rel="noopener noreferrer">{{ t('mycollection.item.open') }} {{ siteName }}</a>
+            <a :href="siteLink(url)" target="_blank" rel="noopener noreferrer">{{ t('mycollection.item.open') }} {{ siteName }}</a>
           </p>
         </div>
       </article>
