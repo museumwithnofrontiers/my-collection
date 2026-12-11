@@ -4,6 +4,7 @@ import { mountSite } from '@museumwnf/viewer-core/testing'
 import { catalogues as sharedTexts } from '@museumwnf/viewer-i18n/mycollection'
 import ownTexts from '../locales/en.json'
 import config from '../src/dataset.config.js'
+import { SEARCH_ROUTE } from '../src/lookup.js'
 
 const messages = mergeMessages(sharedTexts, { en: ownTexts })
 
@@ -21,20 +22,12 @@ describe('the add link', () => {
     ['a link', '9fd48483-0b67-5b2a-9c7f-1c6f2d8f7a11', (id) => `#/fa/add?site=islamicart&id=${id}`],
     ['a 3.x link', '3c1a77e0-52d4-5f0e-8b1a-0e6c9d2f4b22', (id) => `#/add?site=islamicart&id=${id}&lang=fa`],
   ])('saves the item in the language %s names, which the interface does not offer', async (_, id, address) => {
-    const data = {
-      'sites.json': { sites: [{ slug: 'islamicart', name: 'Discover Islamic Art', origin: 'https://museumwithnofrontiers.github.io/islamicart' }] },
-      [`lookup/${id.slice(0, 2)}.json`]: {
-        items: {
-          [id]: {
-            texts: { fa: { name: 'کاسه', description: '' }, en: { name: 'Bowl', description: '' } },
-            sites: [{ site: 'islamicart', path: `/item/${id}` }],
-          },
-        },
-      },
-    }
-    vi.stubGlobal('fetch', vi.fn(async (url) => {
-      const file = Object.keys(data).find((name) => String(url).endsWith(`/${name}`))
-      return file ? { ok: true, json: async () => data[file] } : { ok: false, status: 404 }
+    const sites = { sites: [{ slug: 'islamicart', name: 'Discover Islamic Art', origin: 'https://museumwithnofrontiers.github.io/islamicart' }] }
+    const hit = { id, languages: ['en', 'fa'], texts: { en: { name: 'Bowl' } }, sites: [{ site: 'islamicart', path: `/item/${id}` }] }
+    vi.stubGlobal('fetch', vi.fn(async (url, init) => {
+      if (String(url).endsWith('/data/sites.json')) return { ok: true, json: async () => sites }
+      if (url === SEARCH_ROUTE && JSON.parse(init.body).filter.includes(id)) return { ok: true, json: async () => ({ hits: [hit] }) }
+      return { ok: false, status: 404 }
     }))
     // The page's store re-reads the emptied storage, as when another tab clears it.
     window.dispatchEvent(new window.StorageEvent('storage', { key: null }))

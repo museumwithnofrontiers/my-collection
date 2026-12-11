@@ -1,17 +1,42 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
+import { SEARCH_ROUTE, plainText } from '../src/lookup.js'
 
 // add → collection → export → delete everything → import (inventory-app
-// #2427), on the built site with its own lookup. The item is the first the
-// built lookup holds, opened from its home site.
-const lookupDir = join(import.meta.dirname, '../dist/data/lookup')
-const [id, entry] = readdirSync(lookupDir)
-  .flatMap((file) => Object.entries(JSON.parse(readFileSync(join(lookupDir, file), 'utf-8')).items))
-  .find(([, e]) => e.texts.en)
-const site = entry.sites[0].site
-const title = entry.texts.en.name
+// #2427, #3036), on the built site, its cards from the live search route.
+// The edge answers CORS for the sites' origin only, not for localhost, so
+// the page's requests to the route are passed through Playwright
+// (`route.fetch()`), unchanged, and answered with a CORS header: the card
+// still comes from the index. The test needs the route to answer.
+// The item is the first the index returns that has an English name and a
+// site sites.json lists, opened from its first site.
+const sites = new Set(JSON.parse(readFileSync(join(import.meta.dirname, '../public/data/sites.json'), 'utf-8')).sites.map((s) => s.slug))
+let id, site, title, path
 
+test.beforeAll(async () => {
+  const response = await fetch(SEARCH_ROUTE, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: '', attributesToRetrieve: ['id', 'sites', 'texts.en.name'], limit: 50 }),
+  })
+  expect(response.ok, `the search route answers (HTTP ${response.status})`).toBe(true)
+  const hit = (await response.json()).hits.find((h) => h.texts?.en?.name && sites.has(h.sites?.[0]?.site))
+  expect(hit, 'the index returns an item with an English name').toBeTruthy()
+  id = hit.id
+  site = hit.sites[0].site
+  path = hit.sites[0].path
+  title = plainText(hit.texts.en.name)
+})
+
+test.beforeEach(async ({ page }) => {
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'Content-Type' }
+  await page.route(SEARCH_ROUTE, async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    const response = await route.fetch()
+    return route.fulfill({ response, headers: { ...response.headers(), ...cors } })
+  })
+})
 test('add an item, see it in a collection, export it and import it back', async ({ page }) => {
   await page.goto(`./#/add?site=${site}&id=${id}&lang=en`)
   await expect(page.locator('.mc-card--preview .mc-card__title')).toHaveText(title)
@@ -30,7 +55,7 @@ test('add an item, see it in a collection, export it and import it back', async 
   await expect(collection.locator('.mc-collection__name')).toHaveText('Favourites')
   await expect(collection.locator('.mc-card__title')).toHaveText(title)
   const open = collection.locator('.mc-card__open a')
-  await expect(open).toHaveAttribute('href', new RegExp(`^https://[^#]+/#${entry.sites[0].path}$`))
+  await expect(open).toHaveAttribute('href', new RegExp(`^https://[^#]+/#/en${path.replace(id, id.slice(-8))}$`))
   await expect(open).toHaveAttribute('target', '_blank')
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export' }).first().click()])
@@ -50,7 +75,7 @@ test('add an item, see it in a collection, export it and import it back', async 
   await expect(collection.locator('.mc-card__title')).toHaveText(title)
 })
 
-test('refuses an id the lookup does not hold, and a link with no id', async ({ page }) => {
+test('refuses an id the index does not return, and a link with no id', async ({ page }) => {
   await page.goto(`./#/add?site=${site}&id=00000000-0000-5000-8000-000000000000&lang=en`)
   await expect(page.getByRole('alert')).toHaveText('This item cannot be added: no Museum With No Frontiers website shows it.')
   await page.goto('./#/add?site=x&id=javascript:alert(1)&lang=en')

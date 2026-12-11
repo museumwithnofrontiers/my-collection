@@ -1,46 +1,19 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import { defineViewerConfig } from '@museumwnf/viewer-core/vite'
 
+// My Collection has no data package (inventory-app #3036): its cards come
+// from the public search route and its site list from public/data/sites.json,
+// published with its pages under data/. viewer-core still reads a package
+// through the `@inventory-data` alias; it points at a folder that holds no
+// JSON, so viewer-core finds no manifest and no entity, and the site's own
+// `languages` (src/dataset.config.js) apply.
 const viewerConfig = defineViewerConfig({
-  dataPackage: '@museumwnf/search-data',
-  plugins: [vue(), lookupData()],
+  dataPackage: 'none',
+  plugins: [vue()],
 })
-
-// The card lookup (inventory-app #2427): the package's sites.json,
-// manifest.json and lookup/<00-ff>.json, published with this site's pages
-// under data/, so the site reads only its own package. Served from the
-// installed package in development. A package without a lookup (before
-// search-data 2.1.0) cannot build this site.
-function lookupData() {
-  const root = dirname(createRequire(import.meta.url).resolve('@museumwnf/search-data/manifest.json'))
-  const files = () => {
-    if (!existsSync(join(root, 'lookup'))) {
-      throw new Error('@museumwnf/search-data has no lookup/: My Collection needs search-data 2.1.0 or later.')
-    }
-    return ['sites.json', 'manifest.json', ...readdirSync(join(root, 'lookup')).filter((f) => /^[0-9a-f]{2}\.json$/.test(f)).map((f) => `lookup/${f}`)]
-  }
-  return {
-    name: 'my-collection-lookup',
-    configureServer(server) {
-      const served = new Set(files())
-      server.middlewares.use((req, res, next) => {
-        const base = server.config.base ?? '/'
-        const path = (req.url ?? '').split('?')[0]
-        const file = path.startsWith(`${base}data/`) ? path.slice(`${base}data/`.length) : null
-        if (!file || !served.has(file)) return next()
-        res.setHeader('Content-Type', 'application/json')
-        res.end(readFileSync(join(root, file)))
-      })
-    },
-    generateBundle() {
-      for (const file of files()) this.emitFile({ type: 'asset', fileName: `data/${file}`, source: readFileSync(join(root, file)) })
-    },
-  }
-}
+viewerConfig.resolve.alias['@inventory-data'] = fileURLToPath(new URL('./src/no-data-package', import.meta.url))
 
 export default defineConfig({
   // GitHub Pages serves the site under /<repo>/; the deploy workflow sets

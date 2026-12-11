@@ -13,7 +13,7 @@ afterEach(() => {
 })
 
 describe('the My Collection site', () => {
-  it('mounts its home page with the portal chrome and asks nothing but its own data files', async () => {
+  it('mounts its home page with the portal chrome and asks nothing but its own data files while it holds no item', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ sites: [], items: {} }) })))
     const { app, host } = await mountSite(config, messages)
     expect(host.querySelector('.mc-page')).not.toBeNull()

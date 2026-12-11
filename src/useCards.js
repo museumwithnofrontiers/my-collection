@@ -5,11 +5,12 @@ import { itemIds, refreshCards } from './store.js'
 import { useStore } from './useStore.js'
 
 // The cards: shown at once from the copy each saved item keeps, then
-// refreshed from the lookup in the visitor's language (inventory-app #2427).
-// An id the lookup no longer holds is "no longer available", shown with its
-// copy. When the lookup can't be read, the copies are shown as they are.
+// refreshed from the search route in the visitor's language (inventory-app
+// #2427, #3036). An id the index doesn't return is "no longer available",
+// shown with its copy. When the route doesn't answer (no network, an error,
+// 429), the copies are shown as they are.
 
-/** Where the lookup is: this site's data/ (vite.config.js serves it in development too). */
+/** Where sites.json is: this site's data/ (public/data/). */
 export const DATA_URL = `${import.meta.env.BASE_URL}data/`
 
 let lookup = null
@@ -24,7 +25,7 @@ export function useCards() {
   const locale = useLocale()
   const lookup = useLookup()
   const sites = ref(new Map())
-  /** id → lookup entry, or null when the lookup no longer holds it. */
+  /** id → lookup entry, or null when the index doesn't return it. */
   const entries = ref(new Map())
   /** 'loading', 'ready' or 'offline'. */
   const status = ref('loading')
@@ -32,7 +33,7 @@ export function useCards() {
   async function refresh() {
     const ids = itemIds(state.value)
     try {
-      const [siteList, found] = await Promise.all([lookup.sites(), lookup.entries(ids)])
+      const [siteList, found] = await Promise.all([lookup.sites(), lookup.entries(ids, locale.value)])
       sites.value = siteList
       entries.value = found
       status.value = 'ready'
