@@ -26,7 +26,9 @@ A site's item sheet opens it in a new tab: viewer-core's `myCollectionAddUrl`, s
 
   The texts are asked in the interface language and English; an item that has neither is asked again in its first language. The request carries item ids only.
   - A card is the picture, the name (its Markdown taken out, as the search exporter's `plainText()` does), the `summary` as its description (none when the answer has no summary), and the slug and route of each site that shows the item.
-- **Sites:** `public/data/sites.json`, published under `data/`: a copy of `@museumwnf/search-data` 2.1.1's `sites.json`.
+- **Sites:** `public/data/sites.json`, published under `data/`: the `sites.json` of the inventory's search export. It is not edited by hand.
+  - **Where it comes from:** inventory-app's workflow "Deploy search to OVH" (`.github/workflows/deploy-search-ovh.yml`) exports the search on the inventory server and loads it into the index. After the load, its job `data-prs` opens a pull request here on the branch `chore/search-data-<export id>` with the export's `sites.json` as `public/data/sites.json`, and turns on auto-merge.
+  - **How it is updated:** each run of that workflow that loads an export. The pull request merges when its checks pass, and the merge deploys the site. An export whose `sites.json` is the same as this one opens no pull request.
 - A page's address is rebuilt from `sites.json` (`<origin>/#<path>`) and passed through viewer-core's `siteLink`, never taken from the answer's `url`, so a site that moves needs no change here.
 - The site never reaches the inventory, and there is no data package.
 
