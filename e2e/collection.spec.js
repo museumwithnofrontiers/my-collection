@@ -9,24 +9,25 @@ import { SEARCH_ROUTE, plainText } from '../src/lookup.js'
 // the page's requests to the route are passed through Playwright
 // (`route.fetch()`), unchanged, and answered with a CORS header: the card
 // still comes from the index. The test needs the route to answer.
-// The item is the first the index returns that has an English name and a
-// site sites.json lists, opened from its first site.
+// The item is the first the index returns that has an English name and
+// summary and a site sites.json lists, opened from its first site.
 const sites = new Set(JSON.parse(readFileSync(join(import.meta.dirname, '../public/data/sites.json'), 'utf-8')).sites.map((s) => s.slug))
-let id, site, title, path
+let id, site, title, summary, path
 
 test.beforeAll(async () => {
   const response = await fetch(SEARCH_ROUTE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ q: '', attributesToRetrieve: ['id', 'sites', 'texts.en.name'], limit: 50 }),
+    body: JSON.stringify({ q: '', attributesToRetrieve: ['id', 'sites', 'texts.en.name', 'texts.en.summary'], limit: 50 }),
   })
   expect(response.ok, `the search route answers (HTTP ${response.status})`).toBe(true)
-  const hit = (await response.json()).hits.find((h) => h.texts?.en?.name && sites.has(h.sites?.[0]?.site))
-  expect(hit, 'the index returns an item with an English name').toBeTruthy()
+  const hit = (await response.json()).hits.find((h) => h.texts?.en?.name && h.texts.en.summary && sites.has(h.sites?.[0]?.site))
+  expect(hit, 'the index returns an item with an English name and summary').toBeTruthy()
   id = hit.id
   site = hit.sites[0].site
   path = hit.sites[0].path
   title = plainText(hit.texts.en.name)
+  summary = hit.texts.en.summary
 })
 
 test.beforeEach(async ({ page }) => {
@@ -37,9 +38,12 @@ test.beforeEach(async ({ page }) => {
     return route.fulfill({ response, headers: { ...response.headers(), ...cors } })
   })
 })
+
 test('add an item, see it in a collection, export it and import it back', async ({ page }) => {
   await page.goto(`./#/add?site=${site}&id=${id}&lang=en`)
   await expect(page.locator('.mc-card--preview .mc-card__title')).toHaveText(title)
+  // The card's description is the item's summary (mwnf.search/3).
+  await expect(page.locator('.mc-card--preview .mc-card__description')).toHaveText(summary)
   // Nothing is saved before the visitor clicks Save.
   expect(await page.evaluate(() => window.localStorage.getItem('mwnf.my-collection'))).toBeNull()
 
@@ -54,6 +58,7 @@ test('add an item, see it in a collection, export it and import it back', async 
   const collection = page.locator('.mc-collection')
   await expect(collection.locator('.mc-collection__name')).toHaveText('Favourites')
   await expect(collection.locator('.mc-card__title')).toHaveText(title)
+  await expect(collection.locator('.mc-card__description')).toHaveText(summary)
   const open = collection.locator('.mc-card__open a')
   await expect(open).toHaveAttribute('href', new RegExp(`^https://[^#]+/#/en${path.replace(id, id.slice(-8))}$`))
   await expect(open).toHaveAttribute('target', '_blank')

@@ -8,7 +8,8 @@ import PrivacyView from './views/PrivacyView.vue'
 // My Collection (inventory-app #2427): the replacement for legacy's "Add to
 // My Collection". A visitor keeps collections of the items they like from
 // every MWNF site, in this site's storage in their own browser. There is no
-// server, no account, and MWNF keeps nothing.
+// account, and MWNF keeps nothing: the cards are asked from the search
+// service by item id only.
 //
 // A site's item sheet links here (viewer-core's myCollectionAddUrl):
 // `#/add?site=<slug>&id=<uuid>&lang=<code>`. The cards come from the public

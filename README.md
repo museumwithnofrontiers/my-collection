@@ -1,6 +1,6 @@
 # my-collection
 
-**My Collection** for the Museum With No Frontiers websites (inventory-app #2427). It replaces legacy's "Add to My Collection". A visitor keeps collections of the objects and monuments they like from every MWNF site, in their own browser. There is no server and no account, and MWNF keeps nothing.
+**My Collection** for the Museum With No Frontiers websites (inventory-app #2427). It replaces legacy's "Add to My Collection". A visitor keeps collections of the objects and monuments they like from every MWNF site, in their own browser. There is no account, and MWNF keeps nothing: to show and refresh the cards, the page sends the ids of the kept items to the MWNF search service (search.metanull.eu), with no account, cookie or name.
 
 Address: `https://museumwithnofrontiers.github.io/my-collection/` (viewer-core's `mwnfLinks.myCollection`, its only place). At the cutover it moves to its final domain, and visitors get a one-time notice to export, then import.
 
