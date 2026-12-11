@@ -13,6 +13,10 @@ jobs:
     # left behind in a file npm does not read.
     if: ${{ !endsWith(github.repository, '/website-template') }}
     uses: museumwithnofrontiers/viewer-workflows/.github/workflows/website-ci.yml@v1.15.0
+    with:
+      # My Collection has no data package to declare its languages
+      # (inventory-app #3036): the 11 of src/dataset.config.js.
+      languages: ar,cs,de,el,en,es,fr,it,pt,sv,tr
   locales:
     # Guarded like the rest since the texts gained placeholders of their own:
     # __SITE_NAMESPACE__ is not a name, so the template's own locales/en.json

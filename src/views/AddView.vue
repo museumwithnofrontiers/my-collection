@@ -36,15 +36,17 @@ const entry = ref(null)
 const sites = ref(new Map())
 
 watch(
-  reference,
-  async (wanted) => {
+  [reference, locale],
+  async ([wanted, lang], previous) => {
     if (!wanted) {
       status.value = 'bad'
       return
     }
-    status.value = 'loading'
+    // A new language keeps the page as it is until its card arrives.
+    const before = previous?.[0]
+    if (wanted.id !== before?.id || wanted.site !== before?.site) status.value = 'loading'
     try {
-      const [list, found] = await Promise.all([lookup.sites(), lookup.entry(wanted.id)])
+      const [list, found] = await Promise.all([lookup.sites(), lookup.entry(wanted.id, lang)])
       sites.value = list
       entry.value = found
       status.value = found && list.has(wanted.site) ? 'ready' : 'unknown'

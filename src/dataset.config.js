@@ -8,12 +8,14 @@ import PrivacyView from './views/PrivacyView.vue'
 // My Collection (inventory-app #2427): the replacement for legacy's "Add to
 // My Collection". A visitor keeps collections of the items they like from
 // every MWNF site, in this site's storage in their own browser. There is no
-// server, no account, and MWNF keeps nothing.
+// account, and MWNF keeps nothing: the cards are asked from the search
+// service by item id only.
 //
 // A site's item sheet links here (viewer-core's myCollectionAddUrl):
-// `#/add?site=<slug>&id=<uuid>&lang=<code>`. The cards come from this site's
-// own copy of @museumwnf/search-data's lookup (vite.config.js), never from
-// the link.
+// `#/add?site=<slug>&id=<uuid>&lang=<code>`. The cards come from the public
+// search route, asked by item id, and the sites from this site's own
+// data/sites.json (src/lookup.js), never from the link. There is no data
+// package.
 
 const chrome = import.meta.glob('../theme/assets/**/*.{jpg,jpeg,png,gif,svg}', {
   eager: true, query: '?url', import: 'default',
@@ -32,7 +34,6 @@ const nativeName = (code) => {
 }
 
 export default {
-  datasetPackage: '@museumwnf/search-data',
   siteName: 'Museum With No Frontiers',
   site: { origin: 'https://museumwithnofrontiers.github.io/my-collection', slug: 'my-collection' },
 
