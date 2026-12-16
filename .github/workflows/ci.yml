@@ -12,7 +12,7 @@ jobs:
     # the preinstall check additionally fails the install if a placeholder was
     # left behind in a file npm does not read.
     if: ${{ !endsWith(github.repository, '/website-template') }}
-    uses: museumwithnofrontiers/viewer-workflows/.github/workflows/website-ci.yml@v1.15.0
+    uses: museumwithnofrontiers/viewer-workflows/.github/workflows/website-ci.yml@v1.16.0
     with:
       # My Collection has no data package to declare its languages
       # (inventory-app #3036): the 11 of src/dataset.config.js.
@@ -23,7 +23,7 @@ jobs:
     # cannot pass the check a real website has to pass. scripts/check-placeholders.js
     # is what refuses a copy that still carries it.
     if: ${{ !endsWith(github.repository, '/website-template') }}
-    uses: museumwithnofrontiers/viewer-workflows/.github/workflows/locale-validate.yml@v1.15.0
+    uses: museumwithnofrontiers/viewer-workflows/.github/workflows/locale-validate.yml@v1.16.0
   # locales merges a green text-only PR with the workflow token, which starts
   # no Deploy; this starts it once the merge lands.
   deploy-texts:
@@ -32,4 +32,4 @@ jobs:
     permissions:
       actions: write
       pull-requests: read
-    uses: museumwithnofrontiers/viewer-workflows/.github/workflows/website-text-deploy.yml@v1.15.0
+    uses: museumwithnofrontiers/viewer-workflows/.github/workflows/website-text-deploy.yml@v1.16.0
